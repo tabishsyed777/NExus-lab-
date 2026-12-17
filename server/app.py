@@ -10,13 +10,18 @@ from __future__ import annotations
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.responses import Response
+from starlette.types import Scope
 
 from configs import Settings, get_settings
 from database.migrations import run_migrations
@@ -24,6 +29,18 @@ from server.routes import router as api_router
 
 #: paths that never require authentication
 PUBLIC_PATHS = {"/api/health"}
+
+
+class SPAStaticFiles(StaticFiles):
+    """Serve the built SPA, falling back to index.html for client-side routes."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            if exc.status_code == 404 and path != "index.html":
+                return await super().get_response("index.html", scope)
+            raise
 
 
 def make_engine(database_url: str) -> Engine:
@@ -82,4 +99,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return await call_next(request)
 
     app.include_router(api_router)
+
+    frontend_dir = Path(settings.frontend_dist)
+    if frontend_dir.is_dir():
+        # mounted last: every /api route above takes precedence
+        app.mount("/", SPAStaticFiles(directory=frontend_dir, html=True), name="frontend")
+
     return app

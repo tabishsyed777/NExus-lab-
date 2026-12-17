@@ -266,3 +266,29 @@ def test_emergency_stop_blocks_runs(client):
 
     cleared = client.post("/api/controls/emergency-stop", json={"engaged": False}).json()
     assert cleared["emergency_stop"] is False
+
+
+# ---------------------------------------------------------------------------
+# built frontend serving
+# ---------------------------------------------------------------------------
+def test_frontend_is_served_when_built(api_settings, tmp_path):
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><div id='root'>NEXUS UI</div>")
+    (dist / "assets" / "app.js").write_text("console.log(1)")
+    settings = api_settings.model_copy(update={"frontend_dist": str(dist)})
+    with TestClient(create_app(settings)) as client:
+        assert "NEXUS UI" in client.get("/").text
+        assert client.get("/assets/app.js").status_code == 200
+        # client-side deep links fall back to the SPA shell
+        assert "NEXUS UI" in client.get("/projects/abc").text
+        # the API keeps priority over the static mount
+        assert client.get("/api/health").json()["status"] == "ok"
+        assert client.get("/docs").status_code == 200
+
+
+def test_frontend_not_mounted_without_build(api_settings, tmp_path):
+    settings = api_settings.model_copy(update={"frontend_dist": str(tmp_path / "missing")})
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/").status_code == 404
+        assert client.get("/api/health").status_code == 200

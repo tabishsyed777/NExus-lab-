@@ -10,9 +10,8 @@ Python 3.11+ · FastAPI · SQLAlchemy · PyTorch · pytest
 
 ## Status
 
-The backend is implemented and tested end-to-end: agents, orchestration,
-sandbox, API server and CLI. There is **no frontend yet** - the API exposes
-everything a UI would need.
+Full stack: backend agents/orchestration/sandbox/API plus a production frontend
+(React + TypeScript + Vite) served by the API at `/` when built.
 
 ## Architecture
 
@@ -34,6 +33,7 @@ model_providers/  provider-agnostic LLM layer (mock, ollama, openai, anthropic,
 database/         SQLAlchemy models, engine/session helpers, migrations
 server/           FastAPI application (projects, sessions, runs, approvals, ...)
 nexus/            command line interface
+frontend/         React + TypeScript research workspace (Vite)
 tests/            pytest suite covering every module
 ```
 
@@ -45,6 +45,9 @@ never replaced by simulated success.
 
 ```bash
 uv sync                # or: python -m venv .venv && .venv/bin/pip install -e .
+
+# frontend (Node.js 20+)
+cd frontend && npm install
 ```
 
 ## Quickstart
@@ -65,9 +68,33 @@ python -m nexus research run \
 python -m nexus status --session-id <id>
 python -m nexus research resume --session-id <id> --max-steps 5
 
-# serve the HTTP API (docs at http://127.0.0.1:8000/docs)
+# serve the HTTP API + built frontend (docs at http://127.0.0.1:8000/docs)
 python -m nexus serve
 ```
+
+## Frontend
+
+The research workspace lives in `frontend/` (React 19, TypeScript, Vite, no UI
+framework - a hand-written design system in `src/styles/global.css`).
+
+```bash
+cd frontend
+npm run dev        # Vite dev server on :5173, proxying /api to :8000
+npm run build      # type-check + production bundle into frontend/dist
+npm run lint       # ESLint
+npm run test       # Vitest + Testing Library
+```
+
+When `frontend/dist` exists, the FastAPI app serves it at `/` (with SPA
+fallback for client-side routes); `NEXUS_FRONTEND_DIST` points elsewhere if
+needed. The UI covers the whole API surface: overview dashboard, projects and
+sessions, objective composer, the 17-stage lifecycle, live agent monitoring,
+message timeline, results and statistical charts, interactive knowledge graph,
+memory search, artifact/report browser, approval center, emergency-stop
+controls and system settings.
+
+Authentication: set a token from the lock icon in the top bar (stored in
+`localStorage`, sent as a Bearer header) when the API runs with `NEXUS_API_KEY`.
 
 ## HTTP API
 
@@ -124,6 +151,7 @@ API keys are read from the environment only and never serialized to clients.
 .venv/bin/python -m pytest        # full suite (unit + integration, real sandbox runs)
 .venv/bin/ruff check .            # lint
 .venv/bin/mypy .                 # types
+cd frontend && npm run lint && npm run test && npm run build   # frontend gates
 ```
 
 ## Known limitations
@@ -133,4 +161,4 @@ API keys are read from the environment only and never serialized to clients.
   isolation when a daemon is available.
 - The grid-navigation environment and small CPU MLPs are a demonstration
   substrate, not a general-purpose compute cluster.
-- No frontend is included yet.
+- Rebuilding the frontend requires Node.js 20+ (the runtime itself does not).
