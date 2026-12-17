@@ -1,1 +1,136 @@
-# NExus-lab-
+# NEXUS LAB
+
+**Autonomous Agentic AI Research Laboratory** - a multi-agent system that runs
+the full scientific loop: literature review, gap discovery, hypothesis
+generation, pre-registered experiment design, sandboxed execution, statistical
+analysis, adversarial critique, replication, evidence-linked reporting and
+persistent research memory.
+
+Python 3.11+ · FastAPI · SQLAlchemy · PyTorch · pytest
+
+## Status
+
+The backend is implemented and tested end-to-end: agents, orchestration,
+sandbox, API server and CLI. There is **no frontend yet** - the API exposes
+everything a UI would need.
+
+## Architecture
+
+```
+agents/           15 specialized agents (PI, literature, gap, hypothesis, design,
+                  data, codegen, execution, stats, critic, replication, memory,
+                  report, safety, meta) + registry + wire protocol
+orchestration/    lifecycle state machine and the ResearchOrchestrator engine
+experiments/      RL environments/algorithms, specs, codegen, sandbox runner,
+                  executor, statistics, replication
+sandbox/          static validation, subprocess backend, optional Docker backend
+research/         statistics, content-addressed artifacts, academic sources
+memory/           persistent research memory with verification policy + retrieval
+knowledge_graph/  typed research graph (objective -> ... -> conclusion)
+safety/           objective screening, prompt-injection defense, approvals,
+                  emergency stop, budget guard
+model_providers/  provider-agnostic LLM layer (mock, ollama, openai, anthropic,
+                  gemini) with routing, fallback, caching and budgets
+database/         SQLAlchemy models, engine/session helpers, migrations
+server/           FastAPI application (projects, sessions, runs, approvals, ...)
+nexus/            command line interface
+tests/            pytest suite covering every module
+```
+
+Every agent-to-agent message is a validated `AgentMessage`; every finding is
+linked to an artifact that provably exists; a failed run is recorded as failed,
+never replaced by simulated success.
+
+## Setup
+
+```bash
+uv sync                # or: python -m venv .venv && .venv/bin/pip install -e .
+```
+
+## Quickstart
+
+```bash
+# create the database schema
+python -m nexus init-db
+
+# list the 15 agents
+python -m nexus agents
+
+# run a small research session headlessly (auto-approving experiment gates)
+python -m nexus research run \
+  --objective "Study RL robustness under observation noise" \
+  --smoke --auto-approve
+
+# inspect / resume a session
+python -m nexus status --session-id <id>
+python -m nexus research resume --session-id <id> --max-steps 5
+
+# serve the HTTP API (docs at http://127.0.0.1:8000/docs)
+python -m nexus serve
+```
+
+## HTTP API
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | liveness (public) |
+| GET | `/api/settings` | effective settings (secrets stripped) |
+| GET | `/api/agents`, `/api/agents/{id}` | agent roster |
+| GET | `/api/models` | router mode and provider set |
+| GET | `/api/stats` | global counters |
+| POST/GET | `/api/projects` | create / list projects |
+| POST | `/api/projects/{id}/sessions` | create a research session |
+| GET | `/api/sessions` | list sessions |
+| GET | `/api/sessions/{id}` | session detail + checkpoint keys |
+| POST | `/api/sessions/{id}/run` | drive the lifecycle (optionally `max_steps`) |
+| POST | `/api/sessions/{id}/resume` | resume a paused session |
+| POST | `/api/sessions/{id}/pause` / `cancel` | operator controls |
+| GET | `/api/sessions/{id}/tasks` / `messages` | agent task and message log |
+| GET | `/api/sessions/{id}/artifacts` | evidence artifacts |
+| GET | `/api/sessions/{id}/graph` | knowledge graph |
+| GET | `/api/sessions/{id}/memory?q=` | research memory (optional semantic query) |
+| GET | `/api/approvals` | human approval queue |
+| POST | `/api/approvals/{id}/decide` | approve / reject |
+| GET | `/api/artifacts/{id}` / `/content` | artifact metadata / content |
+| GET/POST | `/api/controls`, `/api/controls/emergency-stop` | global safety controls |
+
+Authentication is optional: set `NEXUS_API_KEY` (or `api_key` in a profile) and
+send `Authorization: Bearer <key>`. Requests are rate limited per client.
+
+## Configuration
+
+Precedence: environment variables (`NEXUS_` prefix, `__` for nesting) > `.env`
+> YAML profile (`configs/default.yaml`, `configs/production.yaml`) > defaults.
+
+```bash
+NEXUS_PROFILE=production python -m nexus serve
+NEXUS_MODELS__MODE=hybrid NEXUS_API_PORT=9000 python -m nexus serve
+```
+
+API keys are read from the environment only and never serialized to clients.
+
+## Safety model
+
+- objectives are screened before any work starts (allow / require approval / block);
+- generated code is statically validated and executed only inside the sandbox;
+- experiments and sensitive operations require human approval;
+- an emergency stop and per-session budgets are enforced by the orchestrator;
+- unverified statements can never be promoted to confirmed knowledge;
+- claims stay `INFERRED`/`UNVERIFIED` until independent replication.
+
+## Testing and quality gates
+
+```bash
+.venv/bin/python -m pytest        # full suite (unit + integration, real sandbox runs)
+.venv/bin/ruff check .            # lint
+.venv/bin/mypy .                 # types
+```
+
+## Known limitations
+
+- macOS subprocess sandbox cannot guarantee network isolation (documented in
+  `sandbox/subprocess_backend.py`); the Docker backend provides stronger
+  isolation when a daemon is available.
+- The grid-navigation environment and small CPU MLPs are a demonstration
+  substrate, not a general-purpose compute cluster.
+- No frontend is included yet.

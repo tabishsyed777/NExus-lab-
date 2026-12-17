@@ -1,0 +1,29 @@
+# NEXUS LAB - production profile (scalable deployment)
+
+environment: production
+
+database_url: postgresql+psycopg://nexus:nexus@db:5432/nexus
+
+sandbox:
+  backend: docker
+  timeout_seconds: 900
+  max_memory_mb: 8192
+  max_cpu_seconds: 600
+  max_processes: 256
+  allow_network: false
+  docker_image: nexus-lab-sandbox:latest
+
+models:
+  mode: hybrid
+  default_provider: ollama
+  fallback_chain: [ollama, openai]
+  token_budget_per_session: 2000000
+  cost_budget_usd_per_session: 50.0
+
+research:
+  max_iterations: 20
+  max_runtime_seconds: 28800
+  budget_usd: 50.0
+  require_experiment_approval: true
+  replication_enabled: true
+  max_concurrent_experiments: 4

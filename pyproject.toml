@@ -1,0 +1,66 @@
+[project]
+name = "nexus-lab"
+version = "0.1.0"
+description = "NEXUS LAB - Autonomous Agentic AI Research Laboratory"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "NEXUS LAB Team" }]
+
+[project.scripts]
+nexus = "nexus.cli:main"
+
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.32,<1",
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.6,<3",
+  "sqlalchemy>=2.0,<3",
+  "numpy>=2.0,<3",
+  "scipy>=1.14,<2",
+  "pandas>=2.2,<3",
+  "scikit-learn>=1.5,<2",
+  "gymnasium>=1.1,<2",
+  "torch>=2.5,<3",
+  "httpx>=0.27,<1",
+  "pyyaml>=6.0,<7",
+  "jinja2>=3.1,<4",
+  "matplotlib>=3.9,<4",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8,<9",
+  "ruff>=0.8,<1",
+  "mypy>=1.13,<2",
+  "types-pyyaml>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+  "slow: long-running end-to-end tests",
+  "docker: requires a running Docker daemon",
+]
+addopts = "-m 'not docker'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["frontend", "artifacts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "SIM"]
+ignore = ["E501", "B008", "SIM108"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+explicit_package_bases = true
+check_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["frontend", "artifacts", "scripts"]

@@ -1,0 +1,68 @@
+{
+  "domain": "reinforcement_learning",
+  "description": "Local reference corpus for the RL demonstration. Every entry is a real publication; verification against arXiv/Crossref happens at runtime and unverified entries are excluded from report references.",
+  "references": [
+    {
+      "key": "schulman2017ppo",
+      "title": "Proximal Policy Optimization Algorithms",
+      "authors": ["John Schulman", "Filip Wolski", "Prafulla Dhariwal", "Alec Radford", "Oleg Klimov"],
+      "year": 2017,
+      "venue": "arXiv preprint",
+      "arxiv_id": "1707.06347",
+      "url": "https://arxiv.org/abs/1707.06347"
+    },
+    {
+      "key": "mnih2015dqn",
+      "title": "Human-level control through deep reinforcement learning",
+      "authors": ["Volodymyr Mnih", "Koray Kavukcuoglu", "David Silver", "Andrei A. Rusu", "Joel Veness", "Marc G. Bellemare", "Alex Graves", "Martin Riedmiller", "Andreas K. Fidjeland", "Georg Ostrovski"],
+      "year": 2015,
+      "venue": "Nature",
+      "doi": "10.1038/nature14236",
+      "url": "https://doi.org/10.1038/nature14236"
+    },
+    {
+      "key": "schulman2015gae",
+      "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation",
+      "authors": ["John Schulman", "Philipp Moritz", "Sergey Levine", "Michael Jordan", "Pieter Abbeel"],
+      "year": 2015,
+      "venue": "arXiv preprint",
+      "arxiv_id": "1506.02438",
+      "url": "https://arxiv.org/abs/1506.02438"
+    },
+    {
+      "key": "schulman2015trpo",
+      "title": "Trust Region Policy Optimization",
+      "authors": ["John Schulman", "Sergey Levine", "Pieter Abbeel", "Michael Jordan", "Philipp Moritz"],
+      "year": 2015,
+      "venue": "ICML",
+      "arxiv_id": "1502.05477",
+      "url": "https://arxiv.org/abs/1502.05477"
+    },
+    {
+      "key": "mnih2013ataridqn",
+      "title": "Playing Atari with Deep Reinforcement Learning",
+      "authors": ["Volodymyr Mnih", "Koray Kavukcuoglu", "David Silver", "Alex Graves", "Ioannis Antonoglou", "Daan Wierstra", "Martin Riedmiller"],
+      "year": 2013,
+      "venue": "arXiv preprint",
+      "arxiv_id": "1312.5602",
+      "url": "https://arxiv.org/abs/1312.5602"
+    },
+    {
+      "key": "hessel2017rainbow",
+      "title": "Rainbow: Combining Improvements in Deep Reinforcement Learning",
+      "authors": ["Matteo Hessel", "Joseph Modayil", "Hado van Hasselt", "Tom Schaul", "Georg Ostrovski", "Will Dabney", "Dan Horgan", "Bilal Piot", "Mohammad Azar", "David Silver"],
+      "year": 2017,
+      "venue": "AAAI",
+      "arxiv_id": "1710.02298",
+      "url": "https://arxiv.org/abs/1710.02298"
+    },
+    {
+      "key": "sutton2018rlbook",
+      "title": "Reinforcement Learning: An Introduction",
+      "authors": ["Richard S. Sutton", "Andrew G. Barto"],
+      "year": 2018,
+      "venue": "MIT Press",
+      "url": "http://incompleteideas.net/book/the-book-2nd.html"
+    }
+  ]
+}

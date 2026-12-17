@@ -1,0 +1,29 @@
+# NEXUS LAB - default profile (low-resource development, consumer laptop)
+
+environment: development
+
+sandbox:
+  backend: subprocess
+  timeout_seconds: 300
+  max_memory_mb: 2048
+  max_cpu_seconds: 240
+  max_processes: 64
+  allow_network: false
+
+models:
+  mode: mock
+  default_provider: mock
+  fallback_chain: [mock]
+  token_budget_per_session: 200000
+  cost_budget_usd_per_session: 5.0
+
+research:
+  max_iterations: 6
+  max_runtime_seconds: 3600
+  budget_usd: 5.0
+  require_experiment_approval: true
+  replication_enabled: true
+  demo_seeds: [11, 23, 37]
+  smoke_seeds: [11, 23]
+  demo_episodes: 120
+  smoke_episodes: 40
